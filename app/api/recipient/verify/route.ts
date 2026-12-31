@@ -1,0 +1,2 @@
+import {NextResponse} from "next/server";import {setRecipientSession,verifyRecipientCode} from "@/lib/auth";
+export async function POST(req:Request){try{const {code}=await req.json();const value=String(code||"");if(!value||value.length>128||!await verifyRecipientCode(value))return NextResponse.json({error:"Incorrect access code."},{status:401});await setRecipientSession();return NextResponse.json({ok:true})}catch(e){console.error(e);return NextResponse.json({error:"Could not verify access."},{status:400})}}

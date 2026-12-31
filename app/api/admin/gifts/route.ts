@@ -1,0 +1,2 @@
+import {NextResponse} from "next/server";import {isAdmin} from "@/lib/auth";import {db} from "@/lib/supabase";
+export async function GET(){if(!await isAdmin())return NextResponse.json({error:"Unauthorized"},{status:401});const {data,error}=await db().from("birthday_gifts").select("id,sender_name,letter_content,box_color,created_at,opened_at").order("created_at",{ascending:false});if(error)return NextResponse.json({error:"Could not load submissions."},{status:500});return NextResponse.json({gifts:data||[]})}

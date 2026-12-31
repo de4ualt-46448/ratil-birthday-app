@@ -1,0 +1,2 @@
+import {NextResponse} from "next/server";import {isAdmin} from "@/lib/auth";import {db} from "@/lib/supabase";
+export async function POST(req:Request){if(!await isAdmin())return NextResponse.json({error:"Unauthorized"},{status:401});try{const {id}=await req.json();if(typeof id!=="string")return NextResponse.json({error:"Invalid id."},{status:400});const {error}=await db().from("birthday_gifts").delete().eq("id",id);if(error)throw error;return NextResponse.json({ok:true})}catch{return NextResponse.json({error:"Could not remove submission."},{status:500})}}

@@ -1,0 +1,2 @@
+import {NextResponse} from "next/server";import {setAdminSession} from "@/lib/auth";import {timingSafeEqual} from "node:crypto";
+export async function POST(req:Request){try{const {secret}=await req.json();const expected=process.env.ADMIN_SECRET||"";const a=Buffer.from(String(secret||""));const b=Buffer.from(expected);if(!expected||a.length!==b.length||!timingSafeEqual(a,b))return NextResponse.json({error:"Unauthorized"},{status:401});await setAdminSession();return NextResponse.json({ok:true})}catch{return NextResponse.json({error:"Could not sign in."},{status:400})}}

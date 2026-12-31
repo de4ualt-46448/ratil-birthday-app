@@ -1,0 +1,1 @@
+export type Gift = { id: string; sender_name: string; letter_content: string; box_design: string; box_color: string; envelope_design: string; envelope_color: string; created_at: string; opened_at: string | null };
