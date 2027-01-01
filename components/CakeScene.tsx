@@ -48,7 +48,7 @@ export function CakeScene({ gifts, onGiftClick }: { gifts?: SceneGift[]; onGiftC
         }}
         tabIndex={0}
         role="img"
-        aria-label="A rotating three-dimensional seven-tier birthday cake surrounded by fifteen gift boxes. Drag to rotate."
+        aria-label="A rotating three-dimensional seven-tier pink birthday cake with lit number candles 1 and 3, surrounded by gift boxes. Drag to rotate."
       >
         <div className={styles.glow} />
         <div className={styles.world} style={{ transform: `rotateY(${angle}deg)` }}>
@@ -85,10 +85,9 @@ export function CakeScene({ gifts, onGiftClick }: { gifts?: SceneGift[]; onGiftC
             ))}
             <div className={styles.plate} />
             <div className={styles.cakeShadow} />
-            <div className={styles.candles}>
-              <i /><i /><i /><i /><i /><i /><i />
-              <i /><i /><i /><i /><i /><i />
-              <strong>13</strong>
+            <div className={styles.candles} aria-label="Number candles 1 and 3">
+              <strong>1</strong>
+              <strong>3</strong>
             </div>
           </div>
           <div className={styles.orbit}>
