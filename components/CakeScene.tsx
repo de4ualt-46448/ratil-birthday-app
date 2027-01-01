@@ -3,13 +3,13 @@ import { useRef, useState } from "react";
 import styles from "./CakeScene.module.css";
 
 const tiers = [
-  { w: 260, h: 54, c: "#c9798e" },
-  { w: 226, h: 49, c: "#d58897" },
-  { w: 194, h: 45, c: "#e098a7" },
-  { w: 164, h: 41, c: "#e9a7b3" },
-  { w: 136, h: 37, c: "#efb5bf" },
-  { w: 108, h: 33, c: "#f2c1c9" },
-  { w: 82, h: 29, c: "#f5ccd3" },
+  { w: 280, h: 58, c: "#d48fa1" },
+  { w: 240, h: 52, c: "#dd9db1" },
+  { w: 200, h: 48, c: "#e6abc1" },
+  { w: 164, h: 44, c: "#eeb9d0" },
+  { w: 132, h: 40, c: "#f4c8dd" },
+  { w: 102, h: 36, c: "#f8d6e8" },
+  { w: 74, h: 32, c: "#fbe3f1" },
 ];
 
 const colors = ["rose", "cream", "lavender", "berry", "gold"];
@@ -17,7 +17,7 @@ const colors = ["rose", "cream", "lavender", "berry", "gold"];
 export type SceneGift = { id: string; sender_name: string; box_color: string };
 
 export function CakeScene({ gifts, onGiftClick }: { gifts?: SceneGift[]; onGiftClick?: (gift: SceneGift) => void } = {}) {
-  const orbitGifts: SceneGift[] = gifts ?? Array.from({ length: 15 }, (_, i) => ({ id: String(i), sender_name: "", box_color: colors[i % colors.length] }));
+  const realGifts = gifts?.length ? gifts : [];
   const [angle, setAngle] = useState(-16);
   const drag = useRef<{ x: number; a: number; id: number } | null>(null);
 
@@ -48,7 +48,9 @@ export function CakeScene({ gifts, onGiftClick }: { gifts?: SceneGift[]; onGiftC
         }}
         tabIndex={0}
         role="img"
-        aria-label="A rotating three-dimensional seven-tier birthday cake surrounded by fifteen gift boxes. Drag to rotate."
+        aria-label={realGifts.length > 0 
+          ? `A rotating three-dimensional seven-tier birthday cake with ${realGifts.length} gift box${realGifts.length !== 1 ? 'es' : ''} around it. Drag to rotate.`
+          : "A rotating three-dimensional seven-tier birthday cake. Drag to rotate."}
       >
         <div className={styles.glow} />
         <div className={styles.world} style={{ transform: `rotateY(${angle}deg)` }}>
@@ -66,58 +68,68 @@ export function CakeScene({ gifts, onGiftClick }: { gifts?: SceneGift[]; onGiftC
                   "--tier-width": `${t.w}px`,
                 } as React.CSSProperties}
               >
-                {Array.from({ length: 36 }, (_, j) => (
+                {Array.from({ length: 40 }, (_, j) => (
                   <i
                     key={j}
                     className={styles.facet}
                     style={{
-                      width: `${Math.PI * t.w / 36 * 1.08}px`,
-                      marginLeft: `${-Math.PI * t.w / 72 * 1.08}px`,
-                      transform: `rotateY(${j * 10}deg) translateZ(${t.w / 2}px)`,
+                      width: `${Math.PI * t.w / 40 * 1.1}px`,
+                      marginLeft: `${-Math.PI * t.w / 80 * 1.1}px`,
+                      transform: `rotateY(${j * 9}deg) translateZ(${t.w / 2}px)`,
                     }}
                   />
                 ))}
                 <i className={styles.top} />
                 <i className={styles.piping} />
-                <i className={styles.pearl} />
+                <i className={styles.pearls} />
                 {i === 0 && <i className={styles.baseRing} />}
+                {i === tiers.length - 1 && <i className={styles.topDecoration} />}
               </div>
             ))}
             <div className={styles.plate} />
             <div className={styles.cakeShadow} />
             <div className={styles.candles}>
-              <i /><i /><i /><i /><i /><i /><i />
-              <i /><i /><i /><i /><i /><i />
+              {[...Array(13)].map((_, idx) => (
+                <i key={idx} style={{ animationDelay: `${idx * 0.08}s` }} />
+              ))}
               <strong>13</strong>
             </div>
           </div>
-          <div className={styles.orbit}>
-            {orbitGifts.map((gift, i) => {
-              const a = i * (360 / Math.max(orbitGifts.length, 1));
-              const color = colors.includes(gift.box_color) ? gift.box_color : colors[i % colors.length];
-              return (
-                <button
-                  type="button"
-                  key={gift.id}
-                  className={styles.giftAt}
-                  style={{ transform: `rotateY(${a}deg) translateZ(var(--radius)) rotateY(${-a}deg)` }}
-                  title={gift.sender_name || "A wrapped birthday gift"}
-                  aria-label={gift.sender_name ? `Open gift from ${gift.sender_name}` : "A wrapped birthday gift"}
-                  onClick={() => onGiftClick?.(gift)}
-                >
-                  <GiftBox color={color} />
-                  {gift.sender_name && <span className={styles.giftName}>{gift.sender_name}</span>}
-                </button>
-              );
-            })}
-          </div>
+          
+          {realGifts.length > 0 && (
+            <div className={styles.giftRing}>
+              {realGifts.map((gift, i) => {
+                const a = i * (360 / realGifts.length) - 90;
+                const radius = 180;
+                const x = Math.cos(a * Math.PI / 180) * radius;
+                const z = Math.sin(a * Math.PI / 180) * radius;
+                const color = colors.includes(gift.box_color) ? gift.box_color : colors[i % colors.length];
+                return (
+                  <button
+                    type="button"
+                    key={gift.id}
+                    className={styles.giftAt}
+                    style={{ 
+                      transform: `translateX(${x}px) translateZ(${z}px) rotateY(${-a}deg)` 
+                    }}
+                    title={gift.sender_name || "A wrapped birthday gift"}
+                    aria-label={gift.sender_name ? `Open gift from ${gift.sender_name}` : "A wrapped birthday gift"}
+                    onClick={() => onGiftClick?.(gift)}
+                  >
+                    <GiftBox color={color} />
+                    <span className={styles.giftName}>{gift.sender_name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
         <div className={styles.ground} />
         <span className={`${styles.sparkle} ${styles.s1}`}>✧</span>
         <span className={`${styles.sparkle} ${styles.s2}`}>✦</span>
         <span className={`${styles.sparkle} ${styles.s3}`}>·</span>
       </div>
-      <div className={styles.caption}>A little surprise from every side <span>✦</span></div>
+      <div className={styles.caption}>{realGifts.length > 0 ? `${realGifts.length} little wish${realGifts.length !== 1 ? 'es' : ''} waiting` : 'A cake full of love'} <span>✦</span></div>
     </div>
   );
 }
@@ -144,6 +156,7 @@ function GiftBox({ color }: { color: string }) {
       <i className={styles.bowKnot} />
       <i className={styles.bowLoopL} />
       <i className={styles.bowLoopR} />
+      <i className={styles.bowCenter} />
     </div>
   );
 }
