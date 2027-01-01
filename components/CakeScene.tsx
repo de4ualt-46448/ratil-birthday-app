@@ -17,7 +17,7 @@ const colors = ["rose", "cream", "lavender", "berry", "gold"];
 export type SceneGift = { id: string; sender_name: string; box_color: string };
 
 export function CakeScene({ gifts, onGiftClick }: { gifts?: SceneGift[]; onGiftClick?: (gift: SceneGift) => void } = {}) {
-  const orbitGifts: SceneGift[] = gifts ?? Array.from({ length: 15 }, (_, i) => ({ id: String(i), sender_name: "", box_color: colors[i % colors.length] }));
+  const orbitGifts: SceneGift[] = gifts ?? [];
   const [angle, setAngle] = useState(-16);
   const drag = useRef<{ x: number; a: number; id: number } | null>(null);
 
@@ -48,7 +48,7 @@ export function CakeScene({ gifts, onGiftClick }: { gifts?: SceneGift[]; onGiftC
         }}
         tabIndex={0}
         role="img"
-        aria-label="A rotating three-dimensional seven-tier pink birthday cake with lit number candles 1 and 3, surrounded by gift boxes. Drag to rotate."
+        aria-label="A rotating three-dimensional seven-tier pink birthday cake with lit number candles 1 and 3, with a serving plate and number candles 1 and 3. Drag to rotate."
       >
         <div className={styles.glow} />
         <div className={styles.world} style={{ transform: `rotateY(${angle}deg)` }}>
